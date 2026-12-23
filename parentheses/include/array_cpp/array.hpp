@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <initializer_list>
 #include <memory>
 #include <limits>
 #include <numeric>
@@ -43,6 +44,11 @@ public:
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 1> >
     ArrayND(const int n1, const T& value) {
         Assign(n1, value);
+    }
+
+    template <std::size_t R = Rank, typename = std::enable_if_t<R == 1> >
+    ArrayND(std::initializer_list<T> values) {
+        Assign(values);
     }
 
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 2> >
@@ -109,6 +115,13 @@ public:
         return *this;
     }
 
+
+    template <std::size_t R = Rank, typename = std::enable_if_t<R == 1> >
+    ArrayND& operator=(std::initializer_list<T> values) {
+        Assign(values);
+        return *this;
+    }
+
     void Swap(ArrayND& rhs) noexcept {
         data_.swap(rhs.data_);
         shape_.swap(rhs.shape_);
@@ -136,6 +149,18 @@ public:
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 1> >
     void Assign(const int n1, const T& value) {
         AssignImpl(value, n1);
+    }
+
+    template <std::size_t R = Rank, typename = std::enable_if_t<R == 1> >
+    void Assign(std::initializer_list<T> values) {
+        ArrayND tmp;
+        tmp.Resize(values.size());
+
+        if (!tmp.Empty()) {
+            std::copy(values.begin(), values.end(), tmp.data_.get());
+        }
+
+        Swap(tmp);
     }
 
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 2> >
