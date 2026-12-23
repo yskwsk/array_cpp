@@ -173,6 +173,33 @@ void TestZeroDimension() {
 }
 
 
+void TestInitializeArray() {
+    array::Array1D<int> a = {4, 5, 3, 4, 1, 2, 9};
+    assert(a.Size() == 7 && a(0) == 4 && a(3) == 4 && a(6) == 9);
+    a = {6, 3, 2, 5, 1};
+    assert(a.Size() == 5 && a(1) == 3 && a(3) == 5);
+
+    array::Array1D<int> b{5};
+    assert(b.Size() == 1 && b(0) == 5);
+
+    array::Array1D<int> c{3, 4, 1, 2};
+    assert(c.Size() == 4 && c(0) == 3 && c(3) == 2);
+}
+
+
+void TestMinMax() {
+    array::Array1D<int> a = {1, 3, 4, 6, 2, 9, 7, 8, 5};
+    assert(a.Min() == 1);
+    assert(a.Min(3, 7) == 2);
+    assert(a.Max() == 9);
+    assert(a.Max(1, 4) == 6);
+    const auto p1 = a.MinMax();
+    assert(p1.first == 1 && p1.second == 9);
+    const auto p2 = a.MinMax(1, 5);
+    assert(p2.first == 2 && p2.second == 6);
+}
+
+
 void TestExceptions() {
     array::Array2D<double> a(2,3);
     ExpectThrow<std::invalid_argument>([&]{a.Resize(-1, 3);});
@@ -211,6 +238,8 @@ int main() {
         {"Iterators", TestIterators},
         {"Clear", TestClear},
         {"ZeroDimension", TestZeroDimension},
+        {"InitializeArray", TestInitializeArray},
+        {"MinMax", TestMinMax},
         {"Exceptions", TestExceptions},
         {"ExceptionSafety", TestExceptionSafety}
     };
