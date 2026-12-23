@@ -173,7 +173,7 @@ void TestZeroDimension() {
 }
 
 
-void TestInitializeArray() {
+void TestInitializeArray1D() {
     array::Array1D<int> a = {4, 5, 3, 4, 1, 2, 9};
     assert(a.Size() == 7 && a(0) == 4 && a(3) == 4 && a(6) == 9);
     a = {6, 3, 2, 5, 1};
@@ -184,6 +184,24 @@ void TestInitializeArray() {
 
     array::Array1D<int> c{3, 4, 1, 2};
     assert(c.Size() == 4 && c(0) == 3 && c(3) == 2);
+}
+
+
+void TestInitializeArray2D() {
+    array::Array2D<int> a = {
+        {1, 2, 3, 4},
+        {5, 6, 7, 8}
+    };
+    assert(a.Size() == 8 && a.GetDim1() == 2 && a.GetDim2() == 4);
+    assert(a(0, 1) == 2 && a(1, 3) == 8);
+
+    array::Array2D<int> b{
+        {1, 2, 3},
+        {4, 5, 6},
+        {7, 8, 9}
+    };
+    assert(b.Size() == 9 && b.GetDim1() == 3 && b.GetDim2() == 3);
+    assert(b(0, 0) == 1 && b.At(1, 1) == 5 && b(2, 2) == 9);
 }
 
 
@@ -238,7 +256,8 @@ int main() {
         {"Iterators", TestIterators},
         {"Clear", TestClear},
         {"ZeroDimension", TestZeroDimension},
-        {"InitializeArray", TestInitializeArray},
+        {"InitializeArray1D", TestInitializeArray1D},
+        {"InitializeArray2D", TestInitializeArray2D},
         {"MinMax", TestMinMax},
         {"Exceptions", TestExceptions},
         {"ExceptionSafety", TestExceptionSafety}

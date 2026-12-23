@@ -56,6 +56,11 @@ public:
         Assign(n1, n2, value);
     }
 
+    template <std::size_t R = Rank, typename = std::enable_if_t<R == 2> >
+    ArrayND(std::initializer_list<std::initializer_list<T> > values) {
+        Assign(values);
+    }
+
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 3> >
     ArrayND(const int n1, const int n2, const int n3, const T& value) {
         Assign(n1, n2, n3, value);
@@ -109,15 +114,19 @@ public:
         return *this;
     }
 
-
     ArrayND& operator=(const T& value) {
         Fill(value);
         return *this;
     }
 
-
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 1> >
     ArrayND& operator=(std::initializer_list<T> values) {
+        Assign(values);
+        return *this;
+    }
+
+    template <std::size_t R = Rank, typename = std::enable_if_t<R == 2> >
+    ArrayND& operator=(std::initializer_list<std::initializer_list<T> > values) {
         Assign(values);
         return *this;
     }
@@ -166,6 +175,33 @@ public:
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 2> >
     void Assign(const int n1, const int n2, const T& value) {
         AssignImpl(value, n1, n2);
+    }
+
+    template <std::size_t R = Rank, typename = std::enable_if_t<R == 2> >
+    void Assign(std::initializer_list<std::initializer_list<T> > values) {
+        const std::size_t n1 = values.size();
+        const std::size_t n2 = (n1 == 0) ? 0 : values.begin()->size();
+
+        // Check that all rows have the same size.
+        for (const auto& row : values) {
+            if (row.size() != n2) {
+                throw std::invalid_argument("Assign: Inconsistent initializer list dimensions");
+            }
+        }
+
+        ArrayND tmp;
+        tmp.Resize(n1, n2);
+
+        // Copy elements in row-major order.
+        if (!tmp.Empty()) {
+            T* dest = tmp.data_.get();
+
+            for (const auto& row : values) {
+                dest = std::copy(row.begin(), row.end(), dest);
+            }
+        }
+
+        Swap(tmp);
     }
 
     template <std::size_t R = Rank, typename = std::enable_if_t<R == 3> >
