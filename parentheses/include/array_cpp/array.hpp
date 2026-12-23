@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <memory>
 #include <limits>
+#include <numeric>
 #include <stdexcept>
 #include <type_traits>
 #include <utility>
@@ -267,6 +268,53 @@ public:
         return shape_;
     }
 
+    [[nodiscard]] T Min(const std::size_t first, const std::size_t last) const {
+        CheckNonEmptyRange(first, last);
+
+        return *std::min_element(data_.get() + first, data_.get() + last);
+    }
+
+    [[nodiscard]] T Min() const {
+        return Min(0, size_);
+    }
+
+    [[nodiscard]] T Max(const std::size_t first, const std::size_t last) const {
+        CheckNonEmptyRange(first, last);
+
+        return *std::max_element(data_.get() + first, data_.get() + last);
+    }
+
+    [[nodiscard]] T Max() const {
+        return Max(0, size_);
+    }
+
+    [[nodiscard]] std::pair<T, T> MinMax(const std::size_t first, const std::size_t last) const {
+        CheckNonEmptyRange(first, last);
+
+        const auto [min_it, max_it] = std::minmax_element(data_.get() + first, data_.get() + last);
+        return {*min_it, *max_it};
+    }
+
+    [[nodiscard]] std::pair<T, T> MinMax() const {
+        return MinMax(0, size_);
+    }
+
+    template <typename U = T>
+    [[nodiscard]] U Sum(const std::size_t first, const std::size_t last) const {
+        CheckRange();
+
+        if (first == last) {
+            return U{};
+        }
+
+        return std::accumulate(data_.get() + first, data_.get() + last, U{});
+    }
+
+    template <typename U = T>
+    [[nodiscard]] U Sum() const {
+        return Sum<U>(0, size_);
+    }
+
 private:
     std::unique_ptr<T[]> data_;
     std::array<std::size_t, Rank> shape_{};
@@ -381,6 +429,20 @@ private:
         }
 
         return offset;
+    }
+
+    void CheckRange(const std::size_t first, const std::size_t last) const {
+        if (first > last || last > size_) {
+            throw std::out_of_range("Invalid array range");
+        }
+    }
+
+    void CheckNonEmptyRange(const std::size_t first, const std::size_t last) const {
+        CheckRange(first, last);
+
+        if (first == last) {
+            throw std::domain_error("Array range is empty");
+        }
     }
 };
 
